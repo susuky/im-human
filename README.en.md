@@ -1,68 +1,94 @@
-# im-human | Anti-defensive writing and natural prose
+# im-human | Natural Prose & Anti-Defensive Writing Skill
 
-Help Codex, Claude, and other AI assistants drop defensive explanations and write clear answers, lessons, and technical documentation. Supports Traditional Chinese as used in Taiwan and English.
+[![Specification: SKILL.md](https://img.shields.io/badge/SKILL.md-Specification-blue.svg?style=flat-square)](SKILL.md)
+[![MIT License](https://img.shields.io/badge/License-MIT-green.svg?style=flat-square)](LICENSE)
+[![Agents](https://img.shields.io/badge/Agents-Codex%20%7C%20Claude%20Code%20%7C%20Gemini%20CLI%20%7C%20Antigravity-111827.svg?style=flat-square)](#install)
+[![Audit Script](https://img.shields.io/badge/Audit-Python%203%20Stdlib-blueviolet.svg?style=flat-square)](#batch-audit-script-audit_ai_flavorpy)
 
-Use it when answers open with disclaimers, video notes read like timestamp logs, or customer-service pleasantries bury the fix. Edits preserve the draft's facts, numbers, conditions, and position. Lessons explain principles, actions, and what to look for.
+[繁體中文](README.md) · **English** · [Skill Contract](SKILL.md) · [MIT License](LICENSE)
 
-[繁體中文](README.md) · [Skill rules](SKILL.md) · [MIT License](LICENSE)
+---
 
-## Try it on a paragraph
+Tired of having to strip marketing-brochure clichés ("In today's fast-paced world, first/second/finally, not X but Y")?
+Worse still, ask **Codex, o3, GPT, or Claude** to summarize course notes, write technical docs, or edit a research paper, and out of fear of making an overstatement, the model switches into **defensive over-explanation mode**:
 
-In a web chat, attach [SKILL.md](SKILL.md), then paste this request and your draft:
+1. **Strip first-gen marketing fluff & customer-service filler**: empty abstractions ("empower", "synergy", "paradigm shift", "testament to"), rigid signposting, fake-epiphany contrasts, and mug-quote endings.
+2. **Eliminate second-gen reasoning/agent slop**: forensic autopsy dossiers, pixel-by-pixel surveillance logs ("At 02:14, the green circle marks the subject"), bureaucratic bookkeeper checklists ("record X and Y separately as a baseline"), and dense clusters of defensive negation ("this only shows X, cannot prove Y, does not equal Z, cannot yet be treated as final").
+3. **Stop academic & technical "handing the reviewer a knife" defensive writing**: before a reviewer or stakeholder asks a single question, AI packs your abstract, grant proposal, or report with preemptive apologies ("unfortunately", "modest preliminary inquiry", "limited improvement", "we do not claim that") — handing critics the blade plus an instruction manual.
+
+`im-human` pairs **direct domain-expert clarity** with **The Press-Release Principle** and **Calibrated Assertiveness & Positive Scope**, so models state findings, trade-offs, steps, and judgment criteria plainly without inventing facts or weakening valid claims.
+
+---
+
+## Try It in 30 Seconds (No Install Required)
+
+In ChatGPT, Claude, or Gemini on the web, attach [SKILL.md](SKILL.md) and paste this prompt above your draft:
 
 ```text
-Apply im-human's Edit mode to the text below. Write in English.
-Preserve the facts, numbers, conditions, and author's position.
-Remove pleasantries and explanations added to fend off imagined objections.
+Apply im-human's Edit mode to the draft below. Write in English.
+Keep every number, technical condition, and the author's position intact.
+Strip pleasantries, defensive negation clusters, preemptive apologies, and surveillance-style screen logs.
+For papers, grant proposals, and technical reports, apply the Press-Release Principle: lead with the claim, use positive scope, and state metric trade-offs plainly without self-undermining.
 
 [Paste your draft]
 ```
 
-For everyday conversations in Taiwanese Mandarin, paste the code block from the [short custom instructions](prompts/chatgpt-custom-instructions.md) into your custom-instructions field. The [full project instructions](prompts/chatgpt-project.md) also cover lessons and documentation. Both instruction templates request Traditional Chinese output.
+For daily chats in Taiwanese Mandarin, copy the [short custom instructions](prompts/chatgpt-custom-instructions.md) (1,432 chars) or the [full project instructions](prompts/chatgpt-project.md) into ChatGPT Projects, Claude Projects, or `AGENTS.md`.
 
-## Before and after
+---
 
-These are hand-written, fictional examples. Each original draft includes the facts, actions, and commitments used in its revision.
+## Comparative Matrix: Defensive AI Drafts vs. `im-human`
 
-### Everyday answers: keep the useful practice
+| Pattern | Defensive / AI-Slop Draft (❌) | `im-human` Revision (✅) | What Changed |
+|---|---|---|---|
+| **Negation-cluster hedging** | ❌ "Lower latency only proves this sample read faster; it cannot prove system stability, does not solve write contention, and cannot yet be taken as a final result." | ✅ "Read latency dropped to 95 ms in this benchmark; writes still need load testing before tomorrow's release." | Drops defensive fallback loops; states what was tested and what happens next. |
+| **Video & visual logs** | ❌ "Weights were not separately reported. At 02:52, the green circle marks the subject's upper chest; changing hand placement alone cannot guarantee ribcage expansion." | ✅ "The coach taps right below the collarbone: 'Lead the inhale forward through the sternum, and let your arms follow the band tension.'" | Replaces pixel-reporting and lab-rat terms with actionable coaching cues. |
+| **Paper opening & scope** | ❌ "Although resolving platform governance debates is beyond this modest preliminary inquiry, we do not claim our sample represents all municipal contexts." | ✅ "Algorithmic content moderation reshapes community participation. This study examines municipal governance across three institutional settings from 2015 to 2023." | Leads with the finding and replaces negative exclusion with positive scope. |
+| **Metric trade-off framing** | ❌ "Unfortunately, our model achieves lower accuracy (89% vs. 90%), indicating clear shortcomings and limited improvement." | ✅ "Our method cuts inference latency from 100 ms to 60 ms while keeping 89% accuracy (compared to 90% for the baseline)." | Presents Pareto trade-offs neutrally instead of turning one metric into a failure verdict. |
+| **Work-report chronology** | ❌ "We first tried Approach A, then evaluated Approach B which fell short, and finally settled on Approach C." | ✅ "Cross-node scheduling stalls under burst loads because static queues overflow; Approach C adds dynamic backpressure and cuts tail latency by 38%." | Keeps only the standing argumentative logic instead of a lab diary. |
+| **Support & product replies** | ❌ "Thank you for your valuable feedback! The export encoding issue may potentially be somewhat related to default formatting. I hope this helps!" | ✅ "Exports garble in Excel because old builds omitted the UTF-8 BOM. Today's release adds the BOM automatically; re-export the file to fix it." | Opens with the root cause and fix instead of hollow praise and stacked hedges. |
 
-**Before**
+---
 
-> In today's increasingly remote workplace, asynchronous communication has become an indispensable team capability. Our team requires anything that can be explained in three paragraphs to go into Notion instead of a meeting, with replies due within 24 hours. First, this helps establish clear documentation practices; second, it reduces synchronous meetings; finally, after two months, weekly meeting time fell by half. At the end of the day, remote work is a journey of discipline and trust.
+## Before & After Across Four Real-World Contexts
 
-**After**
+Generic "write like a human, don't hallucinate" prompts often push reasoning models into the opposite trap: hedging every clause and reciting screen coordinates. Here is how `im-human` handles all four:
 
-> Our team puts anything we can explain in three paragraphs into Notion, with replies due within 24 hours, saving meeting time. After two months of this rule, our weekly meeting time fell by half.
+### 1. Articles from Videos & Coaching Notes (Strip Pixel Logs, Lab-Rat Terms & Bookkeeping)
 
-### Engineering documents: state the result and next step
+* ❌ **Typical reasoning-model output**:
+  > Weights and reps for this set were not separately reported. From 02:52 to 02:58, the subject receives tactile feedback near the upper chest and anterior shoulder. From 03:00 to 03:14, after contact is released, the demonstrator points to the chest. Altering hand position alone cannot guarantee thoracic expansion; starting angle and perceived exertion should be recorded separately as a baseline.
+* ✅ **With `im-human`**:
+  > When pressing a band overhead, most people pull straight from the front of the shoulder and leave the ribcage collapsed. The coach taps right below the collarbone and tells the lifter to send the sternum forward and up on the inhale so the arms track the band tension. Once the cue clicks, you can feel the upper chest carry the press instead of the front delts.
 
-**Before**
+### 2. Engineering Docs & Architecture Updates (Strip Defensive Scope-Policing & Inflation)
 
-> It is worth noting that switching the cache to Redis only addressed read latency: homepage-query P99 latency fell from 820ms to 95ms, but this did not resolve database locking during flash-sale write spikes. Read caching and write queues are two different mechanisms and must not be confused. We have scheduled a Kafka queue for next week to buffer writes. This change not only improved system resilience but also laid the foundation for future high-concurrency architecture.
+* ❌ **Typical AI output**:
+  > It is worth noting that switching the cache layer to Redis only addressed read latency (homepage P99 dropped from 820 ms to 95 ms) and did not resolve database write locks during flash sales. Read caching and write queuing are two separate mechanisms and cannot be conflated. This change not only enhanced system resilience, but also laid a solid foundation for future high-concurrency architecture.
+* ✅ **With `im-human`**:
+  > Moving the cache to Redis cut homepage P99 read latency from 820 ms to 95 ms. Flash-sale traffic still locks the database on writes, so next week we are adding a Kafka queue to buffer incoming bursts.
 
-**After**
+### 3. Academic Papers, Grants & Technical Reports (Press-Release Principle & Positive Scope)
 
-> Switching the cache to Redis cut homepage-query P99 latency from 820ms to 95ms. The database still locks during flash-sale write spikes; next week, we'll add a Kafka queue to buffer writes.
+* ❌ **Typical defensive AI output**:
+  > Although resolving long-context memory limits is certainly beyond the scope of this modest preliminary inquiry, and while we do not claim SparseBlock outperforms every baseline across all sequence lengths, it might cautiously be suggested that our approach could potentially reduce memory pressure. Unfortunately, accuracy drops slightly to 89% compared to 90% for the baseline, suggesting limited improvement.
+* ✅ **With `im-human`**:
+  > SparseBlock introduces a block-diagonal attention layout that cuts peak VRAM usage by 42% and lowers inference latency from 100 ms to 60 ms on 32k-token benchmarks, with 89% accuracy (vs. 90% for the baseline). Evaluation covers 4k to 64k sequence lengths; multi-node scaling above 70B parameters remains future distributed benchmarking work.
 
-### Video lessons: turn screen logs into instructions
+### 4. Product Notices & Support Replies (Strip Sycophancy & Four-Layer Hedges)
 
-**Before**
+* ❌ **Typical AI output**:
+  > Thank you for your valuable feedback! That is a great observation. Regarding your CSV export encoding issue, it could potentially be somewhat related to the default character format. To deliver a smoother, more intuitive, and seamless experience, we have optimized the export module. I hope this helps!
+* ✅ **With `im-human`**:
+  > CSV exports showed garbled characters in Excel because earlier builds wrote UTF-8 without a BOM header. Today's update adds the BOM automatically, so double-clicking new exports opens cleanly. Re-export the file to verify; if you have an older file that needs converting right away, reply with it attached and I'll convert it for you.
 
-> At 01:45, the red box on the left of the screen marks the Export button, which the demonstrator proceeds to click. At 01:50, the screen changes to the export settings window, where a green circle marks the CSV option. The instructor says to select UTF-8 with BOM when opening the file in Excel, then click Download. The source link is in the lesson appendix.
-
-**After**
-
-> Click Export and select CSV. If you'll open the file in Excel, choose UTF-8 with BOM, then click Download.
->
-> Source segment: 01:45–01:50. See the lesson appendix for the link.
-
-See the [Traditional Chinese examples](references/tw/examples.md) and [bilingual examples](references/bilingual/examples.md) for more cases.
+---
 
 ## Install
 
-### Choose a skills directory
+### Choose a Skills Directory
 
-These commands require Git and install into Codex's personal skills directory by default. For another tool, change `skillsDir` or `skills_dir` to the corresponding location below.
+These commands require Git and install into Codex's personal skills directory by default. For another tool, swap `$skillsDir` or `skills_dir` to match the table below:
 
 | Tool | Personal skills directory | Project skills directory |
 | --- | --- | --- |
@@ -70,10 +96,6 @@ These commands require Git and install into Codex's personal skills directory by
 | [Claude Code](https://code.claude.com/docs/en/skills#choose-where-skills-load) | `~/.claude/skills` | `.claude/skills` |
 | [Gemini CLI](https://geminicli.com/docs/cli/skills/) | `~/.gemini/skills` | `.gemini/skills` |
 | [Antigravity](https://antigravity.google/docs/skills) | `~/.gemini/config/skills` | `.agents/skills` |
-
-`~` means your home directory. For Claude Code, replace the first PowerShell line with `$skillsDir = Join-Path $HOME '.claude/skills'`, or the first Shell line with `skills_dir="$HOME/.claude/skills"`.
-
-For a project installation, run from the project root and set `$skillsDir = '.claude/skills'` or `skills_dir=".claude/skills"`. Use the corresponding paths from the table for other tools.
 
 ### Windows (PowerShell)
 
@@ -91,43 +113,43 @@ mkdir -p "$skills_dir"
 git clone https://github.com/susuky/im-human.git "$skills_dir/im-human"
 ```
 
-After installation, select `im-human` from your tool's skills list. Restart the tool if the skill hasn't appeared yet.
+After cloning, pick `im-human` from your agent's skills menu (restart the tool if it does not show up yet). Update later inside the folder with `git pull --ff-only`. For manual install, [download the ZIP](https://github.com/susuky/im-human/archive/refs/heads/main.zip), extract it, rename the folder to `im-human`, and move it into your chosen skills directory. Legacy `~/.codex/skills/im-human` installs update in place.
 
-### Updates and manual installation
+---
 
-For a Git installation, run this inside the installed skill's directory:
+## Three Modes × 5-Stage Anti-Defensive Pipeline
 
-```sh
-git pull --ff-only
-```
-
-To install manually, [download the ZIP](https://github.com/susuky/im-human/archive/refs/heads/main.zip), extract it, rename the folder to `im-human`, and place the whole folder in your chosen skills directory. To update a manual installation, replace the files in that same folder with the new version; save a separate copy of any rules you've edited first. If you use an existing installation at `~/.codex/skills/im-human`, update it in place.
-
-## Usage
-
-| Task | Mode | What it does |
+| Task | Mode | Behavior |
 | --- | --- | --- |
-| Everyday questions, discussing options, explaining code | Voice | Leads with the answer and removes pleasantries, stock phrases, and preemptive explanations |
-| Editing an existing draft | Edit | Preserves facts and the author's position while revising wording, sentences, and paragraphs |
-| Turning videos, transcripts, code, or specifications into teaching material | Authoring | Organizes principles, steps, and criteria while preserving sources and necessary conditions |
+| Everyday Q&A, code explanations, design discussions | **Voice** | Leads with the direct answer, mixes short and long sentences, drops warm-up and disclaimers. |
+| Editing an existing draft, paper, or proposal | **Edit** | Preserves facts, numbers, conditions, and authorial stance; supports 5-item Annotation mode and Bounded / In-place length preservation. |
+| Turning videos, transcripts, code, or specs into articles or docs | **Authoring** | Produces clear, actionable articles and claim-forward technical writing without screen logs or lab-rat prose. |
 
-Use `$im-human` in Codex or `/im-human` in Claude Code. Request English output explicitly. For example:
+When editing papers, grant proposals, rebuttals, or technical reports, `im-human` runs a 5-stage pass:
 
 ```text
-$im-human Make this draft read naturally in English. Preserve numbers, technical conditions, and the author's position.
-
-$im-human Identify up to five places where this document sounds like AI. Explain them in English; leave the draft unchanged.
-
-$im-human Turn this transcript into an illustrated lesson in English. Explain the steps and how readers can check their work.
+1. Functional Diagnosis       ──▶ Separate empty disclaimers, true scope boundaries, and design limits
+2. Disclaimer Pruning         ──▶ Strip preemptive apologies, self-undermining phrases, and fallback hedges
+3. Positive Projection        ──▶ Convert "we do not claim" into explicit temporal, sample, or parameter scope
+4. Uncertainty & Trade-offs   ──▶ Collapse stacked modals; frame metric gaps as objective Pareto trade-offs
+5. Structural Realignment     ──▶ Anchor topic sentences and conclusions with takeaways; isolate real limits
 ```
 
-For a long draft, request "keep the length" or "keep every sentence" to use the [long-form editing rules](references/bilingual/operation-manual.md).
+Invoke with `$im-human` in Codex or `/im-human` in Claude Code:
 
-## Check documents in batches
+```text
+$im-human Edit this draft in natural English. Keep all metrics, technical conditions, and the author's position.
 
-[audit_ai_flavor.py](scripts/audit_ai_flavor.py) uses vocabulary, regular expressions, and structural density to flag passages for review, with line numbers and excerpts. It uses the Python 3 standard library and accepts files, directories, and glob patterns.
+$im-human Revise this paper abstract and experiments section using the Press-Release Principle and positive scope. Keep real constraints in Limitations; invent no data.
 
-Run it from the installed `im-human` directory. On macOS or Linux, use `python3` in place of `python` if needed:
+$im-human Flag up to five AI or defensive-writing issues in this draft without rewriting it yet.
+```
+
+---
+
+## Batch Audit Script (`audit_ai_flavor.py`)
+
+[scripts/audit_ai_flavor.py](scripts/audit_ai_flavor.py) scans files, directories, and globs using only the Python 3 standard library. It flags marketing buzzwords, forensic autopsy prose, defensive negation clusters, academic defensive disclaimers, surveillance captions, Mainland Chinese wording leaks, and rhythmic uniformity:
 
 ```sh
 python scripts/audit_ai_flavor.py README.md README.en.md
@@ -135,26 +157,28 @@ python scripts/audit_ai_flavor.py "path/to/notes/*.md" --json
 python scripts/audit_ai_flavor.py path/to/draft.md --fail-on-review
 ```
 
-With `--fail-on-review`, the exit code is 1 when a document needs review and 0 when it passes. A missing path or no scannable files returns 2. Review matches in quotations, terminology, or discussions of writing rules in context.
-
-## Rules and examples
-
-| File | Contents |
-| --- | --- |
-| [SKILL.md](SKILL.md) | Three modes, factual preservation, examples, and a final check |
-| [Traditional Chinese patterns](references/tw/patterns.md) | 45 writing patterns and the conditions for revising them |
-| [Taiwan localization](references/tw/taiwan-localization.md) | Vocabulary, punctuation, and engineering terminology |
-| [Writing contexts](references/tw/scenes.md) | Lessons, PRs, social posts, business messages, and customer support |
-| [Structural rules](references/bilingual/structures.md) | Sentence-pattern density and when to retain necessary contrasts |
-| [Protected content](references/tw/protected-list.md) | Numbers, quotations, technical passages, and the author's position |
-| [English writing](references/bilingual/positive-style.md) | Natural English, paragraph rhythm, and concrete wording |
-
-Maintainers can run the existing checks from the repository root:
+`--fail-on-review` returns `1` if any file needs review, `0` if clean, and `2` on invalid paths. Matches inside direct quotations, terminology definitions, or rule discussions are reviewed in context. Maintainers can verify the full suite from the repo root:
 
 ```sh
 python -m unittest discover -s scripts -p "test_*.py"
 ```
 
+---
+
+## Rules & Reference Library
+
+| File | Contents |
+| --- | --- |
+| [SKILL.md](SKILL.md) | Master contract: three modes, Lesion A/B tables, Press-Release Principle, cross-domain examples, and pre-flight check. |
+| [references/tw/patterns.md](references/tw/patterns.md) | 45 Traditional Chinese AI patterns, negation clusters, academic self-undermining, and false-positive guards. |
+| [references/tw/scenes.md](references/tw/scenes.md) | Eight domain guides including articles, PRs, **academic papers / grants / rebuttals**, social posts, newsletters, sales, support, and office docs. |
+| [references/tw/examples.md](references/tw/examples.md) | End-to-end Before/After rewrites across all eight domains plus Annotation mode demos. |
+| [references/bilingual/structures.md](references/bilingual/structures.md) | Cross-language structural anti-patterns, contrast density rules, and academic defensive framing examples. |
+| [references/bilingual/phrases-en.md](references/bilingual/phrases-en.md) | Tiered English banned phrase list including academic defensive disclaimers and stacked hedges. |
+| [references/bilingual/positive-style.md](references/bilingual/positive-style.md) | Natural English rhythm, concrete verbs, and paragraph weight. |
+| [references/bilingual/operation-manual.md](references/bilingual/operation-manual.md) | Long-form (`bounded` / `in-place` / two-pass) editing rules, paired with [severity.md](references/bilingual/severity.md), [scene-packs.md](references/bilingual/scene-packs.md), and [examples.md](references/bilingual/examples.md). |
+| [prompts/](prompts/) | Copy-ready templates for ChatGPT Custom Instructions (1,432 chars), ChatGPT Projects, Claude Projects, and `AGENTS.md`. |
+
 ## License
 
-[MIT](LICENSE) · Copyright (c) 2026 susuky
+[MIT License](LICENSE) · Copyright (c) 2026 susuky

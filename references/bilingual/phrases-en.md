@@ -108,6 +108,14 @@ Keep literal technical uses in graph, network, routing, or pathfinding contexts.
 - As we'll see
 - Here is a/an
 
+### Defensive disclaimers & self-undermining hedges (Academic / Technical)
+- We do not claim that... → The analysis focuses on... / We examine...
+- This paper is not intended to... / We do not attempt to... → This paper identifies / examines...
+- This is not to say that... / This should not be taken to mean... → (state the actual mechanism or condition directly)
+- merely attempts to / modest preliminary inquiry → establishes an empirical baseline / examines
+- might cautiously be suggested / could potentially indicate / may potentially suggest → the evidence indicates / is associated with ... under these conditions
+- unfortunately, our method / still lags far behind / limited improvement → (state the exact metric trade-off or applicable constraint neutrally)
+
 ## Tier 2: Flag when 2+ appear in same paragraph
 
 Legitimate individually, clustering signals AI.

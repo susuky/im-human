@@ -71,6 +71,25 @@ class AuditTextRulesTests(unittest.TestCase):
         )
         self.assertEqual(audit_ai_flavor.audit_text(text)["findings"], [])
 
+    def test_detects_academic_defensive_disclaimers_zh_and_en(self) -> None:
+        zh_text = (
+            "我們並不聲稱本樣本能代表所有情境，本文僅在兩個資料集上做了初步嘗試，只能提供有限參考。\n"
+            "遺憾的是，本方法仍明顯落後既有基線。\n"
+        )
+        zh_res = audit_ai_flavor.audit_text(zh_text)
+        zh_rules = {f["rule"] for f in zh_res["findings"]}
+        self.assertEqual(zh_res["status"], "review")
+        self.assertIn("defensive_scope_policing", zh_rules)
+
+        en_text = (
+            "Although this modest preliminary inquiry has limits, we do not claim that our classifier "
+            "covers all domains, and it might cautiously be suggested that it merely attempts to help.\n"
+        )
+        en_res = audit_ai_flavor.audit_text(en_text)
+        en_rules = {f["rule"] for f in en_res["findings"]}
+        self.assertEqual(en_res["status"], "review")
+        self.assertIn("en_defensive_disclaimer", en_rules)
+
     def test_detects_first_gen_marketing_slop_and_english_slop(self) -> None:
         text = (
             "在當今瞬息萬變的時代，這個方案全面賦能團隊，打造價值閉環。\n"
@@ -128,6 +147,46 @@ class AuditTextRulesTests(unittest.TestCase):
         res = audit_ai_flavor.audit_text(doc)
         self.assertEqual(res["status"], "pass")
         self.assertEqual(res["findings"], [])
+
+    def test_table_masks_only_negative_example_cells(self) -> None:
+        doc = (
+            "| 問題 | 改寫前 | 改寫後 |\n"
+            "| --- | --- | --- |\n"
+            "| 防禦性草稿 | ❌ 這只回答了讀取問題，沒有解決寫入鎖死。 | "
+            "✅ 「這只回答了讀取問題，沒有解決寫入鎖死。」 |\n"
+            "| 狀態 | ❌ 未完成 | 這只回答了讀取問題，沒有解決寫入鎖死。 |\n"
+            "| 連結 | ❌ draft | `https://example.com/?utm_source=chatgpt.com` |\n"
+        )
+        for table in (doc, "\n".join(line.strip("| ") for line in doc.splitlines())):
+            with self.subTest(table=table):
+                res = audit_ai_flavor.audit_text(table)
+                self.assertEqual(res["status"], "review")
+                defensive = [f for f in res["findings"] if f["rule"] == "defensive_scope_policing"]
+                self.assertEqual([f["line"] for f in defensive], [3, 4])
+                artifacts = [f for f in res["findings"] if f["rule"] == "tool_artifacts"]
+                self.assertEqual([f["line"] for f in artifacts], [5])
+
+    def test_table_negative_example_with_escaped_pipe_passes(self) -> None:
+        doc = (
+            "| 改寫前 | 改寫後 |\n"
+            "| --- | --- |\n"
+            "| ❌ 原稿 \\| 這只回答了讀取問題，沒有解決寫入鎖死。 | "
+            "✅ 首頁查詢延遲降到 95ms。 |\n"
+        )
+        for table in (doc, "\n".join(line.strip("| ") for line in doc.splitlines())):
+            with self.subTest(table=table):
+                self.assertEqual(audit_ai_flavor.audit_text(table)["findings"], [])
+
+    def test_table_without_outer_pipes_scans_after_first_negative_cell(self) -> None:
+        doc = (
+            "改寫前 | 改寫後\n"
+            "--- | ---\n"
+            "❌ 無法證明 | ✅ 這只回答了讀取問題，沒有解決寫入鎖死。\n"
+        )
+        res = audit_ai_flavor.audit_text(doc)
+        self.assertEqual(res["status"], "review")
+        defensive = [f for f in res["findings"] if f["rule"] == "defensive_scope_policing"]
+        self.assertEqual([f["line"] for f in defensive], [3])
 
 
 class AuditShapeAndCrlfTests(unittest.TestCase):

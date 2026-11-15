@@ -84,6 +84,10 @@ RULES = [
             r"|必要限制仍須保留"
             r"|(?:不足以|無法|不能)(?:證明|說明)[^。！？\n]{0,20}(?:只能(?:證明|說明)|不代表|不等(?:同)?於)"
             r"|只能(?:證明|說明)[^。！？\n]{1,24}(?:(?:並不能|不能|無法|不足以)(?:證明|說明)|不代表|不等(?:同)?於)"
+            r"|(?:本文|我們|本研究)並不(?:聲稱|試圖|認為[^。！？\n]{0,15}能代表)"
+            r"|本文無意提供|這不應被理解為"
+            r"|僅僅?做了初步(?:嘗試|探索)|只能提供(?:非常)?有限的?參考"
+            r"|遺憾的是[^。！？\n]{0,30}(?:未能|無法|落後|不足|有限)"
         ),
     ),
     Rule(
@@ -333,6 +337,18 @@ RULES = [
             r"|boasts?|vibrant|myriad|plethora|game-?changer)\b"
         ),
     ),
+    Rule(
+        "en_defensive_disclaimer",
+        "英文防禦性免責與疊床架屋對沖（we do not claim / merely attempts / might cautiously be suggested）",
+        2,
+        re.compile(
+            r"(?i)\b(?:we do not claim that|this paper does not (?:claim|attempt) to"
+            r"|this is not to say that|this should not be taken to mean"
+            r"|is not intended to provide a comprehensive"
+            r"|merely attempts? to|modest preliminary (?:inquiry|step|study)"
+            r"|might cautiously be suggested|could potentially indicate|may potentially suggest)\b"
+        ),
+    ),
 ]
 
 
@@ -357,6 +373,7 @@ def mask_meta_and_negative_examples(text: str) -> tuple[str, str]:
     artifact_lines = []
     in_negative_quote = False
     in_code_fence = False
+    in_table = False
     fence_marker = ""
     fence_is_code = False
 
@@ -365,15 +382,26 @@ def mask_meta_and_negative_examples(text: str) -> tuple[str, str]:
         r"|^(?:[-*+]\s*)?(?:\*\*)?(?:原稿|修改前|改寫前|Before|AI\s*版|AI\s*version)(?:\s*[：:][^。！？\n]*)?(?:\*\*)?\s*[：:]?$"
     )
     meta_cue = re.compile(
-        r"(?:受夠了|封殺|砍掉|拔除|清除|根除|禁用|嚴格禁止|嚴禁|禁止|禁詞|禁改|避免|剃除|抓出|專治|不寫|不用|不用詞|不用句型|高頻詞|識別信號|反例|誤殺|放行|殘留|黑話|AI\s*味)"
+        r"(?:受夠了|封殺|砍掉|拔除|清除|根除|禁用|嚴格禁止|嚴禁|禁止|禁詞|禁改|避免|剃除|抓出|專治|不寫|不用|不用詞|不用句型|高頻詞|識別信號|反例|誤殺|放行|殘留|黑話|對比矩陣|傳統防禦|防禦性草稿|AI\s*味)"
+        r"|\b(?:ban|banned|avoid|strip|remove|eliminate|replace|instead of|stop writing|never write|defensive|slop|cliche|hedge|hedging|disclaimer|conventional defensive)\b",
+        re.IGNORECASE,
     )
     quoted_span = re.compile(r"([「『（(][^」』）)\n]+[」』）)]|“[^”\n]+”|\"[^\"\n]+\"|`[^`\n]+`)")
     inline_code_re = re.compile(r"`[^`\n]+`")
+    table_separator_re = re.compile(r"\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)+\|?")
 
-    for line in lines:
+    for index, line in enumerate(lines):
         stripped = line.lstrip()
         content = line.rstrip("\r\n")
         ending = line[len(content) :]
+        is_table_row = stripped.startswith("|") or bool(
+            re.search(r"(?<!\\)\|", content)
+            and (in_table or (
+                index + 1 < len(lines)
+                and table_separator_re.fullmatch(lines[index + 1].strip())
+            ))
+        )
+        in_table = is_table_row
 
         fence_match = re.match(r"^(`{3,}|~{3,})(.*)$", stripped)
         if fence_match:
@@ -396,7 +424,7 @@ def mask_meta_and_negative_examples(text: str) -> tuple[str, str]:
             artifact_lines.append(" " * len(content) + ending)
             continue
 
-        if neg_header_re.match(stripped):
+        if not is_table_row and neg_header_re.match(stripped):
             in_negative_quote = True
             blank = " " * len(content) + ending
             prose_lines.append(blank)
@@ -416,17 +444,24 @@ def mask_meta_and_negative_examples(text: str) -> tuple[str, str]:
             else:
                 in_negative_quote = False
 
-        artifact_line = content
-        prose_line = content
+        cells = re.split(r"((?<!\\)\|)", content) if is_table_row else [content]
+        for cell in cells:
+            if is_table_row and neg_header_re.match(cell.lstrip()):
+                blank = " " * len(cell)
+                prose_lines.append(blank)
+                artifact_lines.append(blank)
+                continue
 
-        if meta_cue.search(prose_line):
-            prose_line = quoted_span.sub(lambda m: " " * len(m.group(0)), prose_line)
-        else:
-            # 技術文件內聯反引號中的變數/路徑/參數不應當成英文或大陸用語散文
-            prose_line = inline_code_re.sub(lambda m: " " * len(m.group(0)), prose_line)
+            artifact_lines.append(cell)
+            if meta_cue.search(cell):
+                cell = quoted_span.sub(lambda m: " " * len(m.group(0)), cell)
+            else:
+                # 技術文件內聯反引號中的變數/路徑/參數不應當成英文或大陸用語散文
+                cell = inline_code_re.sub(lambda m: " " * len(m.group(0)), cell)
+            prose_lines.append(cell)
 
-        prose_lines.append(prose_line + ending)
-        artifact_lines.append(artifact_line + ending)
+        prose_lines.append(ending)
+        artifact_lines.append(ending)
 
     return "".join(prose_lines), "".join(artifact_lines)
 
