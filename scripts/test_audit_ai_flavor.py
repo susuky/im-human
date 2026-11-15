@@ -51,6 +51,26 @@ class AuditTextRulesTests(unittest.TestCase):
         self.assertIn("defensive_scope_policing", rules)
         self.assertIn("bookkeeper_verbalization", rules)
 
+    def test_detects_meme_defensive_negation_cluster(self) -> None:
+        text = (
+            "這只能說明快取有命中，不足以證明整體架構穩定，也不等同於寫入問題已解決。\n"
+            "我們不能僅憑單次壓測就斷定系統沒問題，更準確地說，這尚不能視為最終結論。\n"
+        )
+        res = audit_ai_flavor.audit_text(text)
+        rules = {f["rule"] for f in res["findings"]}
+        self.assertEqual(res["status"], "review")
+        self.assertIn("defensive_scope_policing", rules)
+        self.assertIn("defensive_negation_cluster", rules)
+
+    def test_isolated_negations_in_operational_instructions_pass(self) -> None:
+        text = (
+            "預覽連結不等同於正式發布。\n\n"
+            "連線後不能只看預設清單，請到「全部」選擇專案。\n\n"
+            "備份目前還不能確認是否成功，請檢查執行紀錄。\n\n"
+            "目前無法說明原因，但可以先回滾。\n"
+        )
+        self.assertEqual(audit_ai_flavor.audit_text(text)["findings"], [])
+
     def test_detects_first_gen_marketing_slop_and_english_slop(self) -> None:
         text = (
             "在當今瞬息萬變的時代，這個方案全面賦能團隊，打造價值閉環。\n"

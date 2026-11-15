@@ -82,6 +82,8 @@ RULES = [
             r"|不能拿分數直接判定|尚不能代表實際"
             r"|未修改檔案|未做[^，。！？\n]{0,12}(?:A/B\s*)?測試"
             r"|必要限制仍須保留"
+            r"|(?:不足以|無法|不能)(?:證明|說明)[^。！？\n]{0,20}(?:只能(?:證明|說明)|不代表|不等(?:同)?於)"
+            r"|只能(?:證明|說明)[^。！？\n]{1,24}(?:(?:並不能|不能|無法|不足以)(?:證明|說明)|不代表|不等(?:同)?於)"
         ),
     ),
     Rule(
@@ -641,6 +643,49 @@ def audit_shape(text: str) -> list[dict]:
                     "excerpt": final_line,
                 }
             )
+
+    # 檢查單段「不字訣」防禦免責詞簇密集連發（同段出現 3 次以上）
+    defensive_cluster_re = re.compile(
+        r"不能證明|不證明|無法證明|不足以證明|只能證明"
+        r"|不能說明|無法說明|不足以說明|只能說明"
+        r"|不能推出|不能據此|不能直接"
+        r"|不等於|不等同於|不代表|不意味著|不構成"
+        r"|不能視為|不能當作|不能當做"
+        r"|不能斷言|不能斷定|不能認定|不能確定|不能確認"
+        r"|不能保證|不保證|不能承諾"
+        r"|不能僅憑|不能只憑|不能僅靠|不能只看|不能僅看|不能簡單"
+        r"|更準確地說|尚不能|還不能|不必然"
+    )
+    current_group: list[tuple[int, str]] = []
+
+    def _flush_defensive_group(group: list[tuple[int, str]]) -> None:
+        if not group:
+            return
+        block_text = "\n".join(item[1] for item in group)
+        matches = list(defensive_cluster_re.finditer(block_text))
+        if len(matches) >= 3:
+            first = matches[0]
+            first_line = group[0][0] + block_text.count("\n", 0, first.start())
+            findings.append(
+                {
+                    "rule": "defensive_negation_cluster",
+                    "label": "「不字訣」防禦免責詞簇密集連發（不能證明／不等於／不代表／不能僅憑等）",
+                    "severity": 3,
+                    "line": first_line,
+                    "match": f"{len(matches)} defensive-negation hits: "
+                    + " / ".join(m.group(0) for m in matches[:4]),
+                    "excerpt": excerpt(block_text, first.start(), first.end()),
+                }
+            )
+
+    for lineno, line in enumerate(raw_lines, start=1):
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            _flush_defensive_group(current_group)
+            current_group = []
+            continue
+        current_group.append((lineno, line))
+    _flush_defensive_group(current_group)
 
     return findings
 
