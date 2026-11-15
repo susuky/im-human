@@ -193,9 +193,11 @@ class CliAndRepoIntegrityTests(unittest.TestCase):
             self.assertEqual(missing.returncode, 2)
 
     def test_repo_readme_passes_and_links_exist(self) -> None:
-        readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
-        res = audit_ai_flavor.audit_text(readme)
-        self.assertEqual(res["status"], "pass", msg=f"README findings: {res['findings']}")
+        for name in ("README.md", "README.en.md"):
+            with self.subTest(readme=name):
+                readme = (REPO_ROOT / name).read_text(encoding="utf-8")
+                res = audit_ai_flavor.audit_text(readme)
+                self.assertEqual(res["status"], "pass", msg=f"{name} findings: {res['findings']}")
 
         # Check custom instructions prompt body fits <= 1500 chars
         ci_text = (REPO_ROOT / "prompts" / "chatgpt-custom-instructions.md").read_text(encoding="utf-8")

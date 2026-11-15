@@ -4,6 +4,8 @@
 
 > 這些模式不是某個詞的問題，而是句子和段落層面的 AI 痕跡。中英文通用。
 
+以下改寫對照均為合成示例；數據與情境是示範輸入。
+
 ## 1. 二元對比假戲劇
 
 **模式**：先否定 X，再肯定 Y，製造虛假的頓悟感。
@@ -14,8 +16,8 @@
 ```
 
 ```
-✅ 管理流程比程式碼本身更容易出問題。
-✅ The culture around code review matters more than the code itself.
+✅ 問題出在管理上。
+✅ The problem is in the culture.
 ```
 
 **檢測**：看密度和分布，不看單次出現。**先按下面「保留條件」把豁免項剔除，再對剩下的計數**——豁免項不計入密度，也不因為密度超標被改；只有剩餘項超標才處理。這樣改完的輸出重新過一遍規則不會再次命中。命中信號：
@@ -52,8 +54,8 @@
 **模式**：用句子碎片製造假的力量感。
 
 ```
-❌ 三年。兩個人。一個想法。
-❌ Three years. Two people. One idea.
+❌ 三年。兩個人。一個想法。終於做成了產品。
+❌ Three years. Two people. One idea. Finally, a product.
 ```
 
 ```
@@ -66,13 +68,13 @@
 **模式**：用反問或「如果」開頭吊胃口。
 
 ```
-❌ 如果我告訴你，90% 的創業公司都在犯同一個錯誤呢？
-❌ What if I told you 90% of startups make the same mistake?
+❌ 如果我告訴你，這份調查中 90% 的創業公司都在犯同一個錯誤：按成本而非價值定價，你會怎麼想？
+❌ What if I told you 90% of startups in this survey make the same mistake: using cost-based pricing instead of value-based pricing?
 ```
 
 ```
-✅ 90% 的創業公司在定價上犯同一個錯誤：按成本定價而不是按價值定價。
-✅ 90% of startups misprice their product, using cost-based pricing instead of value-based.
+✅ 這份調查中，90% 的創業公司按成本定價，忽略了產品價值。
+✅ In this survey, 90% of startups price by cost and overlook product value.
 ```
 
 ## 5. 虛假主語（False Agency）
@@ -80,8 +82,8 @@
 **模式**：給無生命的事物安上人類動作（「賦能」「助力」「驅動」）。當句子抽象空泛、沒有具體資訊時優先改寫。技術文件中描述系統行為的非人主語（「閘道返回 504」「快取過期」）是合理的，不需要改。
 
 ```
-❌ 該框架賦能了開發者社群。
-❌ The framework empowers the developer community.
+❌ 該框架賦能了開發者社群，讓開發者少寫 30% 的樣板程式碼。
+❌ The framework empowers the developer community by reducing boilerplate by 30%.
 ```
 
 ```
@@ -95,8 +97,8 @@
 **模式**：連續使用被動語態，隱藏動作執行者。研究論文、實驗報告或正式學術摘要裡的常規被動不一定要改。
 
 ```
-❌ 系統被優化後，性能被顯著提升，用戶體驗被大幅改善。
-❌ The system was optimized, performance was improved, and user experience was enhanced.
+❌ 系統的資料庫查詢被我們優化後，頁面載入時間被從 3 秒降到 0.8 秒，性能被顯著提升，用戶體驗被大幅改善。
+❌ The database queries were optimized by our team, page load time was reduced from 3s to 0.8s, and user experience was enhanced.
 ```
 
 ```
@@ -131,7 +133,7 @@
 ```
 
 ```
-✅ 先把目標定清楚，然後排優先級，邊做邊調。
+✅ 把目標定清楚，訂好計畫，再照計畫執行。
 ```
 
 ## 9. Wh- 開頭句（英文特有）
@@ -143,7 +145,7 @@
 ```
 
 ```
-✅ This approach works because it's simple.
+✅ This approach stands out for its simplicity.
 ```
 
 ## 10. 總結式收尾
@@ -169,7 +171,7 @@
 ```
 
 ```
-✅ 速度和品質之間我們優先品質。
+✅ 速度、品質、創新與穩定性都要兼顧。
 ```
 
 ## 12. 無源引用
@@ -182,8 +184,8 @@
 ```
 
 ```
-✅ Stanford 2023 年的一項實驗發現，全遠程員工的程式碼提交量比混合辦公多 13%。
-✅ A 2023 Stanford experiment found fully remote employees committed 13% more code than hybrid workers.
+✅ 〔需查證來源〕研究表明，遠程辦公能提高 30% 的生產力。
+✅ [Source needed] Studies show that remote work increases productivity by 30%.
 ```
 
 ## 13. 加粗濫用
@@ -191,7 +193,7 @@
 **模式**：機械地給每個要點加粗，製造假的層次感。
 
 ```
-❌ **用戶體驗：** 界面全面升級。**性能優化：** 演算法顯著提升。**安全加固：** 新增端到端加密。
+❌ **用戶體驗：** 界面重新設計，全面升級。**性能優化：** 演算法速度提升 2 倍，性能顯著提升。**安全加固：** 新增端到端加密。
 ```
 
 ```
@@ -210,7 +212,7 @@
 ```
 
 ```
-✅ 設定檔裡的 DB_HOST 可能寫錯了，先看一眼。不是的話重啟一下服務試試。
+✅ 先檢查設定檔和環境變數，再重啟服務。
 ```
 
 ## 15. 正能量收尾強迫癥
@@ -230,7 +232,7 @@
 **模式**：AI 試圖「接地氣」時硬塞網路流行語（絕絕子、誰懂啊、真的會謝），反而更假。真人用這些詞是隨機的，AI 是批量的。
 
 ```
-❌ 姐妹們！這個工具真的絕絕子！誰懂啊，效率直接拉滿！狠狠心動了！
+❌ 姐妹們！這個工具真的絕絕子！批次處理速度快，省了不少時間，誰懂啊，效率直接拉滿！狠狠心動了！
 ```
 
 ```
@@ -242,7 +244,7 @@
 **模式**：AI 在編程場景中用 postmortem / SRE 口吻講日常事務——「兜住」「落盤」「根因」「收口」。把 debug 術語泛化到一切對話中。
 
 ```
-❌ 我已經把差異收窄了，根因基本坐實，接下來做一個更硬的排除法把問題打掉。
+❌ 我已經把差異收窄了，根因基本坐實在快取過期這裡。我把其他可能性排查了一遍，現在只剩快取過期，接下來做一個更硬的修復把問題打掉。
 ```
 
 ```
@@ -253,12 +255,14 @@
 
 **模式**：AI 文本的節奏比人類均勻得多。兩個子信號：
 
-- **句長均勻**：每句話長度幾乎一樣（句長標準差約 1.2，人類約 4.7+）。表現為「讀起來很平，沒有呼吸感」。
+- **句長均勻**：連續幾句長度、開頭和落點幾乎一樣，讀起來很平，沒有呼吸感。
 - **句式骨架重複**：同一種句法形狀反覆出現，最常見的是二元對比（`不是 X，是 Y`），其次是每一節末尾都落一個對仗短句。單句都成立，連著讀能預判下一句形狀。
 
 **檢測**：不是看單個詞，而是看整段乃至全文的節奏。長短句應該交替出現；同型骨架的密度閾值見第 1 條。
 
 **預設動作**：句長層面合併或拆分句子，製造長短交替；骨架層面按第 1 條先剔除豁免項，再改剩餘超標的那幾處。兩個層面都不重寫全文。
+
+**小標與圖說模具**：同一頁的小標或圖說首句中，同一種「先 A，再 B」「當 A 時，先 B」模具出現 3 次以上時，改寫第 3 處起的裝飾性重複。實際操作順序、條件分支與引用原文保留，不計入次數。二元對比仍按第 1 條計算。
 
 ## 19. 價值拔高骨架
 
@@ -270,7 +274,7 @@
 ```
 
 ```
-✅ 這就是一個產品判斷：體驗細節決定它能不能長期被用下去。
+✅ 刪掉「信念的傳承」；需要產品介紹時，請作者補上具體功能。
 ✅ 產品做得再多，最後還是看體驗細節和執行效率。
 ```
 
@@ -278,7 +282,7 @@
 
 **模式**：把英文 em-dash 的使用習慣帶進中文——首句就用破折號起手，一段裡連續多個 `——`，插入、轉折、補充全靠破折號承接；常伴隨分號連用、頓號亂燉和中英混排下的標點崩壞。跨模型現象，提示詞往往壓不住。
 
-**檢測**：看密度和位置，不看單次出現。命中信號：首句破折號起手、單段兩處以上 `——`、連續多段都靠破折號承接。單個破折號不是問題，不要見一個殺一個。
+**檢測**：依 `SKILL.md`，正文每 500 字最多 1 次破折號，同段最多 1 處；引用、標題命名及討論符號本身除外。先看是否過密，不因單次出現就刪。
 
 ```
 ❌ 這個工具最打動我的是速度——打開就是結果。搜索、啟動、剪貼簿——所有操作都在一個輸入框裡——你甚至不用記快捷鍵。
@@ -307,15 +311,15 @@
 依 `SKILL.md` A1 檢查整段意圖：不替未出現的質疑辯解，不列無關的未做事項，不自行加設驗證或排名標準。純粹防禦的句子整句刪除，不換詞重寫或搬到表格、附註、摺疊區及文末的「限制與風險」。
 
 ```
-❌ 這只回答了讀取延遲的問題，並沒有解決寫入鎖死。讀取與寫入是兩件不同的事，單靠快取並不能保證系統穩定。
-❌ 這只能說明樣本延遲下降，不足以證明架構穩定，也不等同於寫入問題已解決；我們不能僅憑單次數據就斷定沒問題，更準確地說還不能視為最終結論。
-❌ Switching to Redis only addresses read latency; it does not solve write contention. Reads and writes are two distinct mechanisms, and relying solely on caching cannot guarantee stability.
+❌ 換成 Redis 只回答了讀取延遲的問題，並沒有解決尖峰寫入鎖死；團隊計畫在寫入前加佇列緩衝。讀取與寫入是兩件不同的事，單靠快取並不能保證系統穩定。
+❌ 壓測讀取延遲降到 95ms，但這只能說明樣本延遲下降，不足以證明架構穩定，也不等同於寫入問題已解決；寫入壓測排在明天，通過後才上線。我們不能僅憑單次數據就斷定沒問題，更準確地說還不能視為最終結論。
+❌ Switching to Redis only addresses read latency; it does not solve write contention during traffic spikes. The team plans to buffer writes with a queue. Reads and writes are two distinct mechanisms, and relying solely on caching cannot guarantee stability.
 ```
 
 ```
-✅ 換成 Redis 能先壓低讀取延遲；若同時遇到寫入爆量，前面還要再接一層佇列緩衝。
-✅ 壓測讀取延遲已降到 95ms，寫入還沒測；明天跑完寫入壓測就能上線。
-✅ Redis cuts read latency right away. If you also hit write spikes during peak traffic, pair it with a write queue.
+✅ 換成 Redis 能壓低讀取延遲；尖峰寫入仍會鎖死，團隊計畫在寫入前加佇列緩衝。
+✅ 壓測讀取延遲已降到 95ms，寫入壓測排在明天，通過後才上線。
+✅ Redis cuts read latency. Writes still contend during traffic spikes, so the team plans to buffer them with a queue.
 ```
 
 使用者只要求比較技能用途與規則時，下面三種句子直接刪除：
@@ -335,18 +339,20 @@
 **模式**：在圖說（caption）、影片整理或截圖教學中，只描述畫筆顏色、框線位置或秒數切換，不講背後的判斷標準。
 
 ```
-❌ 綠圈標出示範者肩部位置，紅線顯示前臂角度。在 02:14 處，畫面切換至側面視角。
-❌ The green circle marks the subject's shoulder position, while the red line indicates the forearm angle at 02:14.
+❌ 綠圈標出示範者肩部位置，紅線顯示前臂角度。在 02:14 處，畫面切換至側面視角。教練要求觸胸時前臂垂直地面，並維持肩膀貼穩椅面的支撐。
+❌ The green circle marks the subject's shoulder position, while the red line indicates the forearm angle at 02:14. The coach asks for a vertical forearm at the bottom and a shoulder that stays supported on the bench.
 ```
 
 ```
-✅ 從側面看，觸胸時前臂要保持垂直地面，避免肩膀往前滑出支撐點。
-✅ From the side view, keep your forearm vertical at the bottom so the shoulder stays pinned to the bench.
+✅ 從側面看，觸胸時前臂要保持垂直地面，肩膀也要貼穩椅面。
+✅ From the side view, keep your forearm vertical at the bottom and your shoulder supported on the bench.
 ```
 
 ## 23. 病歷表抽離稱謂與記帳員官僚腔（Clinical Dossier & Bookkeeper Verbalization）
 
 **模式**：把活人叫成「受試者、示範者（the subject / the demonstrator）」，在開頭報告「未另報數據（weight and reps were not reported）」，或把自然觀察寫成「將 A 與 B 分開記錄（record A and B separately as a baseline）」。
+
+原稿明確要求記錄時保留；只刪模型自行加上的記帳要求與冗詞。
 
 ```
 ❌ 提交組的參數未另報。受試者先記下初始延遲作為比較基準，再把快取命中率與逾時次數分開記錄。
@@ -354,6 +360,6 @@
 ```
 
 ```
-✅ 先看改參數前的延遲落在幾毫秒，再單獨觀察快取命中率有沒有拉上來。
-✅ Check your latency before changing the config, then watch whether the cache hit rate climbs on its own.
+✅ 記下起始延遲，再分別記錄快取命中率與逾時次數。
+✅ Record the initial latency, then log cache hits and timeouts separately.
 ```

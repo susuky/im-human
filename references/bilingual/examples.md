@@ -2,14 +2,14 @@
 
 > 本文件是解釋、範例與操作細則；行為合約的單一來源是 `SKILL.md`，兩處表述不一致時以 `SKILL.md` 為準。
 
-> 每個範例展示同一段內容的 AI 版和人話版。
+> 每個範例展示同一段內容的 AI 版和人話版。以下均為手寫合成示例；數據、產品與經歷是示範輸入，改寫只使用原稿已有內容。
 
 ## 中文範例
 
 ### 範例 1：項目介紹
 
 **AI 版：**
-> 該項目是一個創新性的解決方案，旨在通過深度整合多種前沿技術，為用戶提供全方位、一站式的智能化體驗。它不僅能夠顯著提升工作效率，還能有效降低運營成本，實現真正的降本增效。
+> 該項目是一個創新性的解決方案，將語音識別和自動翻譯接在一起，用戶說中文就能直接出英文字幕。上線兩週日活 1200，翻譯準確率 94%。它旨在通過深度整合多種前沿技術，為用戶提供全方位、一站式的智能化體驗，不僅顯著提升工作效率，還能實現真正的降本增效。
 
 **人話版：**
 > 這個項目把語音識別和自動翻譯接到一起，用戶說中文就能直接出英文字幕。上線兩週日活 1200，翻譯準確率 94%。
@@ -17,14 +17,14 @@
 **改了什麼：**
 - 刪掉「創新性」「前沿技術」「全方位」「一站式」「智能化」——全是空詞
 - 刪掉「不僅…還能…」的二元結構
-- 加了具體功能描述和數據
+- 保留原稿的具體功能描述和數據
 
 ---
 
 ### 範例 2：技術總結
 
 **AI 版：**
-> 綜上所述，通過對系統架構的全面優化和持續迭代，我們在性能、安全性和可維護性等方面均取得了顯著提升。這一成果充分體現了團隊在技術創新方面的不懈追求和卓越實力。
+> 綜上所述，通過對系統架構的全面優化和持續迭代，我們在性能、安全性和可維護性等方面均取得了顯著提升：API 回應時間從 800ms 降到 120ms，修了 3 個 SQL 注入漏洞，把 6000 行的 God Class 拆成 12 個模組。這一成果充分體現了團隊在技術創新方面的不懈追求和卓越實力。
 
 **人話版：**
 > 這輪改完之後：API 回應時間從 800ms 降到 120ms，修了 3 個 SQL 注入漏洞，把 6000 行的 God Class 拆成了 12 個模組。
@@ -40,10 +40,10 @@
 ### 範例 3：消息回覆
 
 **AI 版：**
-> 好問題！這確實是一個值得深入探討的話題。讓我來為你詳細解釋一下。首先，我們需要了解的是，這個問題的本質在於……
+> 好問題！這確實是一個值得深入探討的話題。讓我來為你詳細解釋一下。首先，我們需要了解的是，用戶改了頭像，CDN 卻還在使用舊圖，因為快取 TTL 設成 7 天；這次已確認可接受 1 小時的更新等待時間，所以建議把 TTL 改成 1 小時。
 
 **人話版：**
-> 核心原因是快取沒失效。用戶改了頭像但 CDN 還在用舊的，TTL 設了 7 天太長了。改成 1 小時就行。
+> 用戶改了頭像，CDN 還在用舊圖，因為快取 TTL 設成 7 天。既然這次可接受 1 小時的更新等待時間，建議把 TTL 改成 1 小時。
 
 **改了什麼：**
 - 刪掉全部諂媚和鋪墊
@@ -54,14 +54,14 @@
 ### 範例 4：新聞摘要
 
 **AI 版：**
-> 在當今快速發展的人工智能領域，OpenAI 近日發布了其最新的大語言模型，引發了業界的廣泛關注和熱烈討論。該模型在多個關鍵指標上實現了顯著突破，標誌著人工智能技術邁入了一個全新的發展階段。
+> 在當今快速發展的人工智能領域，示例公司星河近日發布語音模型 S2，引發了業界的廣泛關注和熱烈討論。公告列出中文測試集的字錯誤率從 8% 降到 5%，單段音訊上限從 30 分鐘增至 60 分鐘，API 價格維持不變。該模型在多個關鍵指標上實現了顯著突破，標誌著人工智能技術邁入了一個全新的發展階段。
 
 **人話版：**
-> OpenAI 發了 GPT-5。MMLU 跑分 92.3%，比上一代高 7 個點。上下文視窗翻倍到 256K。API 價格沒漲。
+> 星河發布語音模型 S2。公告列出的中文測試集字錯誤率從 8% 降到 5%，單段音訊上限從 30 分鐘增至 60 分鐘，API 價格沒漲。
 
 **改了什麼：**
 - 刪掉「在當今」「快速發展」「廣泛關注」「熱烈討論」——全是廢話
-- 「顯著突破」換成具體跑分
+- 保留公告中的測試集、指標、音訊上限與價格
 - 「全新的發展階段」刪掉——讀者自己會判斷
 
 ---
@@ -69,15 +69,15 @@
 ### 範例 5：工程師腔 / 調試腔
 
 **AI 版：**
-> 我先拆開看了一下，發現根因偏硬，不太好直接打掉。目前已經把差異收窄了，和剛抓到的現象也對上了。接下來穩穩兜住，落盤之後就能收口。
+> 我先拆開看了一下，發現配置寫死了，根因偏硬，不太好直接打掉。目前把排查範圍收窄到兩個可能的地方，和之前的錯誤訊息也對上了。接下來先把結論落盤，回頭改一版，這樣就能收口。
 
 **人話版：**
-> 查了一下，原因是配置寫死了，不能直接改。我把排查範圍縮小到兩個可能的地方，和之前的錯誤訊息對得上。先把結論記下來，回頭改一版就行。
+> 查了一下，原因是配置寫死了，不好直接改。我把排查範圍縮小到兩個可能的地方，和之前的錯誤訊息對得上。先把結論記下來，回頭改一版就行。
 
 **改了什麼：**
-- 「拆開看」→「查了一下」，「根因偏硬」→「原因是配置寫死了」
+- 「拆開看」→「查了一下」，刪掉「根因偏硬」，保留配置寫死的原因
 - 「打掉」→「改」，「收窄」→「縮小」，「抓到的現象」→「錯誤訊息」
-- 「兜住」→刪掉，「落盤」→「記下來」，「收口」→「就行」
+- 「落盤」→「記下來」，「收口」→「就行」
 - 整段從 postmortem 腔調改成正常同事對話
 
 ---
@@ -85,7 +85,7 @@
 ### 範例 6：小紅書 AI 腔
 
 **AI 版：**
-> 姐妹們！今天給大家拆解一個保姆級避坑攻略！這個工具真的絕絕子，狠狠提升了效率！建議收藏！劃重點：免費！
+> 姐妹們！今天給大家拆解一個保姆級避坑攻略！我從 Alfred 換到 Raycast，免費版就夠用，啟動快、外掛多，切視窗和查文件每天大概省十幾分鐘。這個工具真的絕絕子，狠狠提升了效率！建議收藏！劃重點：免費！
 
 **人話版：**
 > 推薦一個工具：Raycast。免費版就夠用，主要是啟動快、外掛多。我之前用 Alfred，切過來之後每天大概能省十幾分鐘，主要省在切視窗和查文件上。
@@ -93,14 +93,14 @@
 **改了什麼：**
 - 刪掉全部硬凹人設的網路語
 - 「拆解」「保姆級」「避坑」「絕絕子」「狠狠」「建議收藏」「劃重點」全刪
-- 換成具體工具名、具體用法、具體省了多少時間
+- 保留原稿的工具名、用法與作者自述省下的時間
 
 ---
 
 ### 範例 7：語域混搭
 
 **AI 版：**
-> 誠然，這個 bug 的修復確實存在一定的技術複雜度。不過說白了就是絕絕子的體驗！我們需要進一步深入探討其底層邏輯，穩穩把核心鏈路兜住。綜上所述，未來可期。
+> 誠然，這個 bug 的修復確實存在一定的技術複雜度，涉及三個服務之間的呼叫順序。我先把支付服務的逾時時間從 3 秒調到 10 秒，預計觀察一週。不過說白了就是絕絕子的體驗！我們需要進一步深入探討其底層邏輯，穩穩把核心鏈路兜住。綜上所述，未來可期。
 
 **人話版：**
 > 這個 bug 不好修，涉及到三個服務之間的呼叫順序。我先把支付服務的逾時時間從 3 秒調到 10 秒，觀察一週再說。
@@ -116,29 +116,29 @@
 ### Example 1: Product description
 
 **AI version:**
-> Our groundbreaking platform serves as a testament to the transformative potential of AI, empowering teams to navigate complex challenges and unlock unprecedented levels of productivity. Nestled at the intersection of innovation and practicality, it showcases how cutting-edge technology can foster meaningful collaboration.
+> Our groundbreaking platform auto-assigns tickets based on who fixed similar bugs before. Teams using it close issues 2 days faster on average, a testament to the transformative potential of AI that empowers teams to navigate complex challenges and unlock unprecedented productivity. Nestled at the intersection of innovation and practicality, it showcases how cutting-edge technology can foster meaningful collaboration.
 
 **Human version:**
 > The platform auto-assigns tickets based on who fixed similar bugs before. Teams using it close issues 2 days faster on average.
 
 **What changed:**
 - Removed "groundbreaking", "testament", "empowering", "navigate", "unprecedented", "nestled", "showcases", "cutting-edge", "foster"
-- Replaced vague claims with specific functionality and data
+- Kept the functionality and data already provided in the draft
 
 ---
 
 ### Example 2: Technical update
 
 **AI version:**
-> We're excited to announce a comprehensive update that significantly enhances performance, bolsters security, and streamlines the developer experience. This pivotal release underscores our commitment to delivering robust, scalable solutions.
+> We're excited to announce a comprehensive update that cuts cold start time by 60%, fixes a missing permission check on exports, and reduces the config from 200 lines to 40. The upgrade guide is in the changelog. This pivotal release significantly enhances performance, bolsters security, and streamlines the developer experience, underscoring our commitment to robust, scalable solutions.
 
 **Human version:**
-> This release cuts cold start time by 60%, patches CVE-2024-3891, and drops the config from 200 lines to 40. Upgrade guide is in the changelog.
+> This release cuts cold start time by 60%, fixes a missing permission check on exports, and drops the config from 200 lines to 40. The upgrade guide is in the changelog.
 
 **What changed:**
 - "Comprehensive update" → specific changes
 - "Significantly enhances" → "cuts by 60%"
-- "Bolsters security" → specific CVE
+- "Bolsters security" → the permission check described in the draft
 - "Streamlines developer experience" → specific config reduction
 - Deleted "pivotal", "underscores", "commitment", "robust", "scalable"
 
@@ -147,21 +147,21 @@
 ### Example 3: Analysis (two-pass demo)
 
 **AI version:**
-> The landscape of remote work has undergone a profound transformation. It's not just about working from home — it's about reimagining the very fabric of how we collaborate. Companies that fail to navigate this paradigm shift risk being left behind in an increasingly competitive ecosystem.
+> The landscape of remote work has undergone a profound transformation. Some companies switched to async updates and cut meetings; others moved the same meeting-heavy schedules online. It's not just about working from home — it's about reimagining the very fabric of how we collaborate. Companies that fail to navigate this paradigm shift risk being left behind in an increasingly competitive ecosystem.
 
 **First pass:**
-> Remote work changed how teams collaborate. The teams that leaned into async communication and cut meetings adapted faster.
+> Remote work changed how teams collaborate. Some companies embraced async updates and fewer meetings; others maintained meeting-heavy schedules online.
 
 **Audit — what still feels AI?**
 - "changed how teams collaborate" is still broad
-- "adapted faster" is vague and a bit polished
+- "embraced" and "maintained" make a simple observation sound more polished than it needs to be
 
 **Final:**
-> Remote work changed how teams collaborated, but not every company adjusted in the same way. Some changed how they communicated and worked together. Others just kept the same habits in a different setting.
+> Some companies switched to async updates and cut meetings. Others moved the same meeting-heavy schedules online.
 
 **What changed in second pass:**
-- Replaced the broad opener with a clearer contrast that stays inside the original claim
-- Removed the vague "adapted faster"
+- Removed the broad opener and kept the two approaches described in the draft
+- Replaced "embraced" and "maintained" with ordinary verbs
 - Broke the rhythm a bit without inventing new facts
 
 ---
@@ -171,10 +171,10 @@
 ### 範例 A：公開寫作裡的一遍 vs 兩遍
 
 **原文：**
-> 這次把 onboarding 流程改了一遍，新用戶從註冊到完成首次導入少走了兩步。更重要的是，這也說明我們開始真正理解用戶在第一天最容易卡住的地方。
+> 這次把 onboarding 流程改了一遍，新用戶從註冊到完成首次導入少走了兩步。用戶第一天最容易卡住的就是首次導入。更重要的是，這也說明我們開始真正理解用戶在第一天最容易卡住的地方。
 
 **第一遍：**
-> 這次把 onboarding 流程改了一遍，新用戶從註冊到完成首次導入少走了兩步。我們也更清楚用戶第一天最容易卡在哪裡。
+> 這次把 onboarding 流程改了一遍，新用戶從註冊到完成首次導入少走了兩步。用戶第一天最容易卡住的就是首次導入，我們也更清楚這個問題了。
 
 **第二遍：**
 > 這次把 onboarding 流程改了一遍，新用戶從註冊到完成首次導入少走了兩步。用戶第一天最容易卡的地方，就是首次導入。
@@ -235,11 +235,11 @@
 **Annotation mode：**
 - `問題族`：無源引用
 - `觸發點`：`研究表明`、`業內人士認為`
-- `建議動作`：補具體來源；如果沒有來源，刪掉權威鋪墊
+- `建議動作`：補具體來源；沒有來源時，刪除依賴該來源的效率與趨勢論斷
 - `是否建議改寫`：是
 
-**預設改寫：**
-> 用 AI 協作開發的團隊，交付速度可能會更快，但這段話沒有給出具體來源。要麼補研究出處，要麼直接把結論改寫得更克制。
+**預設處理：**
+> 〔需補充研究出處與觀點歸屬〕原文兩項論斷都依賴未提供的來源，暫無可獨立保留的正文。
 
 ### 範例 B：status 場景裡的保守處理
 
