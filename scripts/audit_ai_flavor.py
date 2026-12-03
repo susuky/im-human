@@ -12,6 +12,10 @@ import glob
 import json
 import re
 import sys
+from bisect import bisect_right
+from collections import deque
+from collections.abc import Callable
+from html.parser import HTMLParser
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -28,7 +32,8 @@ CODE_FENCE_LANGS = {
 }
 
 SKIP_DIRS = {".git", "__pycache__", "node_modules", ".venv", "venv"}
-SCAN_EXTENSIONS = {".md", ".txt", ".json"}
+HTML_EXTENSIONS = {".html", ".htm"}
+SCAN_EXTENSIONS = {".md", ".txt", ".json"} | HTML_EXTENSIONS
 
 
 @dataclass(frozen=True)
@@ -466,9 +471,13 @@ def mask_meta_and_negative_examples(text: str) -> tuple[str, str]:
     return "".join(prose_lines), "".join(artifact_lines)
 
 
-def audit_text(raw_text: str) -> dict:
+def audit_text(raw_text: str, *, line_at: Callable[[int], int] | None = None) -> dict:
     text = raw_text.replace("\r\n", "\n").replace("\r", "\n")
     findings = []
+    line_starts = [0] + [m.end() for m in re.finditer(r"\n", text)]
+    map_shape_lines = line_at is not None
+    if line_at is None:
+        line_at = lambda index: bisect_right(line_starts, index)
     prose_scan_text, artifact_scan_text = mask_meta_and_negative_examples(text)
 
     for rule in RULES:
@@ -480,7 +489,7 @@ def audit_text(raw_text: str) -> dict:
                         "rule": rule.rule_id,
                         "label": rule.label,
                         "severity": rule.severity,
-                        "line": line_number(text, match.start()),
+                        "line": line_at(match.start()),
                         "match": match.group(0),
                         "excerpt": excerpt(text, match.start(), match.end()),
                     }
@@ -496,14 +505,22 @@ def audit_text(raw_text: str) -> dict:
                         "rule": rule.rule_id,
                         "label": rule.label,
                         "severity": rule.severity,
-                        "line": line_number(text, idx),
+                        "line": line_at(idx),
                         "match": term,
                         "excerpt": excerpt(text, idx, idx + len(term)),
                     }
                 )
                 start = idx + len(term)
 
-    findings.extend(audit_shape(prose_scan_text))
+    shape = audit_shape(prose_scan_text)
+    if map_shape_lines:
+        for finding in shape:
+            finding["line"] = line_at(line_starts[finding["line"] - 1])
+    findings.extend(shape)
+    return summarize_findings(findings)
+
+
+def summarize_findings(findings: list[dict]) -> dict:
     findings.sort(key=lambda item: (item["line"], -item["severity"], item["rule"]))
     score = sum(item["severity"] for item in findings)
     blockers = [item for item in findings if item["severity"] >= 3]
@@ -725,6 +742,232 @@ def audit_shape(text: str) -> list[dict]:
     return findings
 
 
+# Extract readable HTML copy while retaining source-line locations.
+HTML_BLOCK_TAGS = {
+    "address", "article", "aside", "blockquote", "caption", "dd", "details",
+    "dialog", "div", "dl", "dt", "fieldset", "figcaption", "figure", "footer",
+    "form", "header", "hgroup", "hr", "li", "main", "nav", "ol", "p", "section",
+    "summary", "table", "tbody", "td", "th", "thead", "tr", "ul", "title",
+    "h1", "h2", "h3", "h4", "h5", "h6", "button", "option",
+}
+HTML_CODE_TAGS = {"pre", "code", "kbd", "samp", "style"}
+HTML_TEXT_ATTRIBUTES = {"alt", "title", "aria-label", "placeholder"}
+HTML_URL_ATTRIBUTES = {"href", "src", "srcset", "action", "poster", "cite", "formaction"}
+# Generated lessons store readable content as JSON; search indexes duplicate it.
+JSON_METADATA_KEYS = {
+    "id", "slug", "class", "classname", "style", "searchtext", "search_text",
+    "searchindex", "search_index", "src", "href", "url", "path", "filename",
+}
+JSON_BINDING_RE = re.compile(
+    r"(?:^|[;\n])\s*(?:(?:const|let|var)\s+[\w$]+|window\.[\w$]+)"
+    r"\s*=\s*(?=[{\[])"
+)
+JSON_CHAIN_RE = re.compile(r"\s*,\s*[\w$]+\s*=\s*")
+JSON_KEY_END_RE = re.compile(r"\s*:\s*")
+HTML_FRAGMENT_RE = re.compile(
+    r"<(?:p|div|section|article|span|strong|em|b|i|a|ul|ol|li|h[1-6]|"
+    r"table|tr|td|th|figure|figcaption|blockquote|br|pre|code|img|details|summary)\b",
+    re.I,
+)
+
+
+class HTMLAuditParser(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.parts: list[str] = []
+        self.offsets: list[int] = []
+        self.source_lines: list[int] = []
+        self.length = 0
+        self.skip_tag: str | None = None
+        self.script_type: str | None = None
+        self.extra_text: list[tuple[str, int]] = []
+        self.artifacts: list[dict] = []
+
+    def append(self, text: str, line: int) -> None:
+        if not text:
+            return
+        self.offsets.append(self.length)
+        self.source_lines.append(line)
+        self.parts.append(text)
+        self.length += len(text)
+
+    def boundary(self, line: int) -> None:
+        if self.parts and not self.parts[-1].endswith("\n\n"):
+            self.append("\n\n", line)
+
+    def line_at(self, index: int) -> int:
+        if not self.offsets:
+            return 1
+        return self.source_lines[max(0, bisect_right(self.offsets, index) - 1)]
+
+    def add_artifacts(self, value: str, line: int) -> None:
+        rule = RULES[0]  # tool_artifacts also applies to URL attributes
+        for match in rule.pattern.finditer(value):
+            self.artifacts.append({
+                "rule": rule.rule_id, "label": rule.label, "severity": rule.severity,
+                "line": line, "match": match.group(0),
+                "excerpt": excerpt(value, match.start(), match.end()),
+            })
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if self.skip_tag or self.script_type is not None:
+            return
+        line = self.getpos()[0]
+        attrs = dict(attrs)
+        if tag == "script":
+            self.script_type = (attrs.get("type") or "").lower().strip()
+            return
+        if tag in HTML_CODE_TAGS:
+            self.skip_tag = tag
+            if tag == "pre":
+                self.boundary(line)
+            elif tag != "style":
+                self.append(" ", line)
+            return
+        if tag in HTML_BLOCK_TAGS:
+            self.boundary(line)
+        elif tag == "br":
+            self.append("\n", line)
+        for name, value in attrs.items():
+            if not value:
+                continue
+            if name in HTML_TEXT_ATTRIBUTES:
+                self.extra_text.append((value, line))
+            elif name in HTML_URL_ATTRIBUTES:
+                self.add_artifacts(value, line)
+        if tag == "input" and (attrs.get("type") or "").lower() in {"button", "submit", "reset"}:
+            if attrs.get("value"):
+                self.extra_text.append((attrs["value"], line))
+        if tag == "meta" and (attrs.get("name") or attrs.get("property") or "").lower() in {
+            "description", "og:description", "og:title", "twitter:description", "twitter:title",
+        }:
+            if attrs.get("content"):
+                self.extra_text.append((attrs["content"], line))
+
+    def handle_endtag(self, tag: str) -> None:
+        if self.skip_tag:
+            if tag == self.skip_tag:
+                self.skip_tag = None
+                if tag == "pre":
+                    self.boundary(self.getpos()[0])
+                elif tag != "style":
+                    self.append(" ", self.getpos()[0])
+            return
+        if self.script_type is not None:
+            if tag == "script":
+                self.script_type = None
+            return
+        if tag in HTML_BLOCK_TAGS:
+            self.boundary(self.getpos()[0])
+
+    def handle_data(self, data: str) -> None:
+        line = self.getpos()[0]
+        if self.skip_tag:
+            if self.skip_tag in {"code", "kbd", "samp"}:
+                self.add_artifacts(data, line)
+            return
+        if self.script_type is not None:
+            self.scan_script(data, line)
+            return
+        # Source wrapping collapses to spaces; inline tags preserve sentences.
+        for offset, chunk in enumerate(data.splitlines(keepends=True)):
+            value = re.sub(r"\s+", " ", chunk)
+            if not self.parts or self.parts[-1][-1:].isspace():
+                value = value.lstrip()
+            self.append(value, line + offset)
+
+    def add_json_text(self, value: str, line: int, key: str | None) -> None:
+        if not value.strip() or value.startswith(("data:", "blob:")):
+            return
+        if key in JSON_METADATA_KEYS or value.startswith(("http://", "https://")):
+            if key not in {"searchtext", "search_text", "searchindex", "search_index"}:
+                self.add_artifacts(value, line)
+            return
+        self.boundary(line)
+        if HTML_FRAGMENT_RE.search(value):
+            nested = HTMLAuditParser()
+            nested.feed(value)
+            nested.close()
+            self.append("".join(nested.parts), line)
+            for extra, _ in nested.extra_text:
+                self.extra_text.append((extra, line))
+            for finding in nested.artifacts:
+                self.artifacts.append({**finding, "line": line})
+        else:
+            self.append(value.replace("\r\n", "\n").replace("\r", "\n"), line)
+        self.boundary(line)
+
+    def scan_script(self, data: str, line: int) -> None:
+        decoder = json.JSONDecoder()
+        json_type = self.script_type in {"application/json", "application/ld+json", "text/json"}
+        if json_type:
+            starts = [len(data) - len(data.lstrip())]
+        elif self.script_type in {"", "module", "text/javascript", "application/javascript"}:
+            starts = (m.end() for m in JSON_BINDING_RE.finditer(data))
+        else:
+            return
+        consumed = 0
+        starts = deque(starts)
+        while starts:
+            start = starts.popleft()
+            if start < consumed:
+                continue
+            try:
+                obj, end = decoder.raw_decode(data, start)
+            except (ValueError, RecursionError):
+                continue
+            if not isinstance(obj, (dict, list)):
+                continue
+            tail = data[end:]
+            after = tail.lstrip()
+            if json_type and after:
+                continue
+            chain = None if json_type else JSON_CHAIN_RE.match(data, end)
+            if not json_type and after and not after.startswith(";") and not chain and "\n" not in tail[:len(tail) - len(after)]:
+                continue
+            if chain:
+                starts.appendleft(chain.end())
+            consumed = end
+            del obj
+            # Walk string tokens in valid JSON, retaining each value's source line.
+            pos = start
+            token_line = line + data.count("\n", 0, start)
+            pending_key = None
+            value_start = -1
+            while pos < end:
+                quote = data.find('"', pos, end)
+                if quote < 0:
+                    break
+                token_line += data.count("\n", pos, quote)
+                value, stop = json.decoder.scanstring(data, quote + 1)
+                key_end = JSON_KEY_END_RE.match(data, stop)
+                if key_end:
+                    pending_key = value.lower()
+                    value_start = key_end.end()
+                else:
+                    self.add_json_text(value, token_line, pending_key if quote == value_start else None)
+                    pending_key = None
+                    value_start = -1
+                pos = stop
+
+
+def audit_html(raw_text: str) -> dict:
+    parser = HTMLAuditParser()
+    parser.feed(raw_text.replace("\r\n", "\n").replace("\r", "\n"))
+    parser.close()
+    result = audit_text("".join(parser.parts), line_at=parser.line_at)
+    findings = result["findings"] + parser.artifacts
+    # Labels are independent of body sentences and paragraph-shape checks.
+    for value, line in parser.extra_text:
+        findings.extend(audit_text(value, line_at=lambda _: line)["findings"])
+    return summarize_findings(findings)
+
+
+def audit_file(path: Path) -> dict:
+    text = path.read_text(encoding="utf-8-sig")
+    return audit_html(text) if path.suffix.lower() in HTML_EXTENSIONS else audit_text(text)
+
+
 def expand_input_paths(raw_paths: list[str]) -> list[Path]:
     """Expand file paths, globs (for Windows shells), and directories into deduplicated file paths."""
     resolved: list[Path] = []
@@ -782,8 +1025,7 @@ def main() -> int:
     results = {}
     failed = False
     for path in target_paths:
-        text = path.read_text(encoding="utf-8")
-        result = audit_text(text)
+        result = audit_file(path)
         results[str(path)] = result
         failed = failed or result["status"] != "pass"
 

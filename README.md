@@ -169,10 +169,13 @@ $im-human 讀取這份逐字稿與影格，整理成給學員複習的圖文文�
 # 掃描單檔、多檔、資料夾或萬用字元（UTF-8）
 python scripts/audit_ai_flavor.py README.md README.en.md
 python scripts/audit_ai_flavor.py "path/to/notes/*.md" --json
+python scripts/audit_ai_flavor.py path/to/lessons --json
 
 # 用於 CI 或自動化驗收：需複核時回傳 1，通過回傳 0，路徑錯誤回傳 2
 python scripts/audit_ai_flavor.py path/to/draft.md --fail-on-review
 ```
+
+資料夾會遞迴掃描 Markdown、純文字、JSON 與 HTML（含 `.html`、`.htm`）。HTML 會讀取正文、表單與圖片等文字標籤，以及內嵌的 JSON 教材資料，命中處標示原始檔案行號；CSS、一般 JavaScript 程式碼及程式範例會略過。外部腳本生成的文字請另掃來源檔案。
 
 > **判讀提示**：腳本抓的是高風險句型與詞彙。若命中處屬於「引用原話、討論禁詞本身、或必要專有名詞」，依語境人工確認即可放行。維護者可執行 `python -m unittest discover -s scripts -p "test_*.py"` 跑完所有單元與整合測試。
 

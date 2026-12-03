@@ -246,9 +246,13 @@ description: |-
 
 ### 機械回歸掃描腳本
 
-交稿或批次產出文章／文件後，可執行 [scripts/audit_ai_flavor.py](scripts/audit_ai_flavor.py) 掃描兩大類 AI 痕跡、簡體／大陸用語殘留與標點問題（支援單檔、多檔、資料夾與 `*.md` 萬用字元）：
+交稿或批次產出文章／文件後，可執行 [scripts/audit_ai_flavor.py](scripts/audit_ai_flavor.py) 掃描兩大類 AI 痕跡、簡體／大陸用語殘留與標點問題（支援單檔、多檔、資料夾與萬用字元；資料夾包含 `.md`、`.txt`、`.json`、`.html`、`.htm`）：
 
 ```bash
 python "scripts/audit_ai_flavor.py" path/to/file.md
+python "scripts/audit_ai_flavor.py" path/to/lesson.html
+python "scripts/audit_ai_flavor.py" path/to/lessons --json
 ```
+HTML 掃描包含正文、文字標籤及內嵌 JSON 教材（`<script type="application/json">` 與 `const DATA = ...` 等嚴格 JSON 指派），保留原始行號並排除 CSS、一般 JavaScript 與程式範例。外部腳本生成的文字請另掃來源檔案。
+
 （腳本結果供編輯複核；引用原話、專有術語或討論禁詞本身的命中可由人工放行。）

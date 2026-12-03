@@ -216,6 +216,108 @@ class AuditShapeAndCrlfTests(unittest.TestCase):
         self.assertIn("cookie_cutter_em_dash", rules)
 
 
+
+class HTMLAuditTests(unittest.TestCase):
+    def test_markup_entities_and_source_lines(self) -> None:
+        doc = (
+            "<!doctype html>\n"
+            "<html><head><title>課程</title></head><body>\n"
+            "<p>在這裡學習。</p>\n"
+            "<p>真正的<strong>核心在於</strong>練習。&#x8CE6;能</p>\n"
+            "<p>這只回答了<em>讀取問題</em>，沒有解決寫入鎖死。</p>\n"
+            '<img alt="希望這能幫到你" src="photo.png">\n'
+            '<a href="https://example.com/?a=1&amp;utm_source=chatgpt.com">來源</a>\n'
+            "</body></html>"
+        )
+        res = audit_ai_flavor.audit_html(doc)
+        matches = {(f["rule"], f["line"]) for f in res["findings"]}
+        self.assertIn(("essence_claim", 4), matches)
+        self.assertIn(("inflated_abstract_words", 4), matches)
+        self.assertIn(("defensive_scope_policing", 5), matches)
+        self.assertIn(("assistant_route_marker", 6), matches)
+        self.assertIn(("tool_artifacts", 7), matches)
+        self.assertEqual(res["status"], "review")
+
+    def test_clean_copy_ignores_programming_and_comments(self) -> None:
+        doc = (
+            "<style>.robust{content:'賦能'}</style>\n"
+            "<!-- 希望這能幫到你 -->\n"
+            '<script>const robust = "核心在於"; function delve(){}</script>\n'
+            "<pre><code>let robust = '賦能';</code></pre>\n"
+            '<p>執行 <code>robust</code> 指令，首頁延遲降到 95ms。</p>\n'
+            '<p class="comprehensive" data-value="賦能">完成。</p>'
+        )
+        self.assertEqual(audit_ai_flavor.audit_html(doc)["findings"], [])
+
+    def test_inline_continuity_and_wrapped_source_location(self) -> None:
+        doc = (
+            "<p>前文。\n"
+            "  這只回答了<strong>讀取問題</strong>，沒有解決寫入鎖死。</p>\n"
+            "<p>It's worth\n"
+            "<em>noting</em> that latency fell.</p>"
+        )
+        res = audit_ai_flavor.audit_html(doc)
+        matches = {(f["rule"], f["line"]) for f in res["findings"]}
+        self.assertIn(("defensive_scope_policing", 2), matches)
+        self.assertIn(("en_throat_clearing", 3), matches)
+
+    def test_embedded_lesson_json_and_html_fragments(self) -> None:
+        doc = (
+            '<script type="application/json">\n'
+            '{"title":"核心在於練習",\n'
+            ' "body":"<p>希望這能幫到你</p><pre>賦能</pre>",\n'
+            ' "searchText":"希望這能幫到你",\n'
+            ' "url":"https://example.com/?utm_source=chatgpt.com"}\n'
+            '</script>\n'
+            '<script>\n'
+            'const DATA = [{"body":"<p>這只回答了讀取問題，沒有解決寫入鎖死。</p>",'
+            '"searchText":"這只回答了讀取問題，沒有解決寫入鎖死。"}],'
+            'MODULES=[{"title":"It is vital. Hope you finish."}],'
+            'QUIZ={"feedback":"Great question"};\n'
+            'window.MORE = {"label":"下面我們來測試"};\n'
+            'const variable = "希望這能幫到你";\n'
+            '</script>'
+        )
+        res = audit_ai_flavor.audit_html(doc)
+        matches = [(f["rule"], f["line"]) for f in res["findings"]]
+        self.assertIn(("essence_claim", 2), matches)
+        self.assertEqual(matches.count(("assistant_route_marker", 3)), 1)
+        self.assertIn(("tool_artifacts", 5), matches)
+        self.assertEqual(matches.count(("defensive_scope_policing", 8)), 1)
+        self.assertIn(("en_throat_clearing", 8), matches)
+        self.assertIn(("assistant_route_marker", 9), matches)
+        self.assertNotIn(("assistant_route_marker", 10), matches)
+        self.assertNotIn("inflated_abstract_words", [rule for rule, _ in matches])
+
+    def test_directory_glob_explicit_and_case_insensitive_extensions(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            nested = root / "lessons"
+            nested.mkdir()
+            clean = root / "clean.HTM"
+            dirty = nested / "dirty.HTML"
+            clean.write_text("<p>延遲降到 95ms。</p>", encoding="utf-8-sig")
+            dirty.write_text("<p>核心在於賦能。</p>", encoding="utf-8")
+            (root / "code.js").write_text("賦能", encoding="utf-8")
+            ignored = root / "node_modules"
+            ignored.mkdir()
+            (ignored / "skip.html").write_text("<p>賦能</p>", encoding="utf-8")
+            paths = audit_ai_flavor.expand_input_paths([str(root), str(dirty)])
+            self.assertEqual(set(paths), {clean, dirty})
+            for inputs in ([str(root)], [str(nested / "*.HTML")], [str(dirty)]):
+                with self.subTest(inputs=inputs):
+                    proc = subprocess.run(
+                        [sys.executable, str(SCRIPT_DIR / "audit_ai_flavor.py"),
+                         *inputs, "--json", "--fail-on-review"],
+                        capture_output=True, text=True, encoding="utf-8",
+                    )
+                    self.assertEqual(proc.returncode, 1, msg=proc.stderr)
+                    result = json.loads(proc.stdout)
+                    self.assertEqual(result[str(dirty)]["status"], "review")
+                    if str(clean) in result:
+                        self.assertEqual(result[str(clean)]["status"], "pass")
+
+
 class CliAndRepoIntegrityTests(unittest.TestCase):
     def test_cli_glob_and_fail_on_review_exit_codes(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
